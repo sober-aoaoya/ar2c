@@ -1,0 +1,60 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 500
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    ocs2_arm_controller:
+      type: ocs2_arm_controller/Ocs2ArmController
+
+ocs2_arm_controller:
+  ros__parameters:
+    update_rate: 500
+    robot_name: lightarm
+    robot_type: ""
+    info_file_name: task
+    command_prefix: ""
+
+    joints:
+      - joint1
+      - joint2
+      - joint3
+      - joint4
+      - joint5
+      - joint6
+
+    home_pos:
+      - 0.0
+      - 0.8
+      - 0.3
+      - 0.4
+      - -1.2
+      - 0.0
+
+    rest_pos:
+      - 0.0
+      - 0.8
+      - 0.3
+      - 0.4
+      - -1.2
+      - 0.0
+
+    command_interfaces:
+      - position
+      - velocity
+      - effort
+      - kp
+      - kd
+    state_interfaces:
+      - position
+      - velocity
+      - effort
+
+    default_gains:
+      - 80.0
+      - 10.0
+
+    pd_gains:
+      - 80.0
+      - 10.0

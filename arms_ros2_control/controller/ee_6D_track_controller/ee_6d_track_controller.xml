@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<library path="ee_6d_track_controller">
+  <class name="ee_6d_track_controller/Ee6DTrackController" type="ee_6d_track_controller::Ee6DTrackController" base_class_type="controller_interface::ControllerInterface">
+    <description>
+      Lightweight IK-based 6D end-effector tracking controller with HOME/WORK/HOLD/TRACK states
+    </description>
+  </class>
+</library>

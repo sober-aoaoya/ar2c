@@ -1,0 +1,445 @@
+//
+// Created for Basic Joint Controller
+//
+
+#include "basic_joint_controller/BasicJointController.h"
+#include "basic_joint_controller/FSM/StateHold.h"
+#include "basic_joint_controller/FSM/StateMoveJ.h"
+#include <eigen3/Eigen/Dense>
+#include <arms_controller_common/FSM/StateHome.h>
+
+#include <std_msgs/msg/float64_multi_array.hpp>
+#include <string>
+#include <boost/log/attributes/constant.hpp>
+
+namespace basic_joint_controller
+{
+    using config_type = controller_interface::interface_configuration_type;
+
+    controller_interface::InterfaceConfiguration BasicJointController::command_interface_configuration() const
+    {
+        controller_interface::InterfaceConfiguration conf = {config_type::INDIVIDUAL, {}};
+
+        conf.names.reserve(joint_names_.size() * command_interface_types_.size());
+        for (const auto& joint_name : joint_names_)
+        {
+            for (const auto& interface_type : command_interface_types_)
+            {
+                if (!command_prefix_.empty())
+                {
+                    conf.names.push_back(command_prefix_ + "/" + joint_name + "/" + interface_type);
+                }
+                else
+                {
+                    conf.names.push_back(joint_name + "/" + interface_type);
+                }
+            }
+        }
+
+        return conf;
+    }
+
+    controller_interface::InterfaceConfiguration BasicJointController::state_interface_configuration() const
+    {
+        controller_interface::InterfaceConfiguration conf = {config_type::INDIVIDUAL, {}};
+
+        conf.names.reserve(joint_names_.size() * state_interface_types_.size());
+        for (const auto& joint_name : joint_names_)
+        {
+            for (const auto& interface_type : state_interface_types_)
+            {
+                conf.names.push_back(joint_name + "/" + interface_type);
+            }
+        }
+
+        return conf;
+    }
+
+    controller_interface::return_type BasicJointController::update(const rclcpp::Time& time,
+                                                                   const rclcpp::Duration& period)
+    {
+        (void)time;
+        if (mode_ == FSMMode::NORMAL)
+        {
+            current_state_->run(time, period);
+            next_state_name_ = current_state_->checkChange();
+            if (next_state_name_ != current_state_->state_name)
+            {
+                mode_ = FSMMode::CHANGE;
+                next_state_ = getNextState(next_state_name_);
+                RCLCPP_INFO(get_node()->get_logger(), "Switched from %s to %s",
+                            current_state_->state_name_string.c_str(), next_state_->state_name_string.c_str());
+            }
+        }
+        else if (mode_ == FSMMode::CHANGE)
+        {
+            current_state_->exit();
+            current_state_ = next_state_;
+            current_state_->enter();
+            mode_ = FSMMode::NORMAL;
+        }
+
+        return controller_interface::return_type::OK;
+    }
+
+    controller_interface::CallbackReturn BasicJointController::on_init()
+    {
+        try
+        {
+            // Get controller name
+            controller_name_ = get_node()->get_name();
+
+            // Get update frequency
+            get_node()->get_parameter("update_rate", ctrl_interfaces_.frequency_);
+            RCLCPP_INFO(get_node()->get_logger(), "Controller Manager Update Rate: %d Hz", ctrl_interfaces_.frequency_);
+
+            // Hardware parameters
+            command_prefix_ = auto_declare<std::string>("command_prefix", command_prefix_);
+            joint_names_ = auto_declare<std::vector<std::string>>("joints", joint_names_);
+            command_interface_types_ =
+                auto_declare<std::vector<std::string>>("command_interfaces", command_interface_types_);
+            state_interface_types_ =
+                auto_declare<std::vector<std::string>>("state_interfaces", state_interface_types_);
+
+            // Home state
+            auto_declare<double>("home_duration", 3.0);
+            auto_declare<std::string>("home_interpolation_type", "linear");
+            auto_declare<double>("home_tanh_scale", 3.0);
+            auto_declare<long>("switch_command_base", 100);
+
+            state_list_.home = std::make_shared<arms_controller_common::StateHome>(
+                ctrl_interfaces_, nullptr, get_node());
+            state_list_.home->init([this](const std::string& name, const std::vector<double>& default_value)
+            {
+                return this->auto_declare<std::vector<double>>(name, default_value);
+            });
+
+            // HOLD state
+            auto_declare<double>("hold_position_threshold", 0.1);
+            state_list_.hold = std::make_shared<StateHold>(
+                ctrl_interfaces_, get_node());
+
+            // MOVEJ state
+            auto_declare<double>("movej_duration", 3.0);
+            auto_declare<std::string>("movej_interpolation_type", "linear");
+            auto_declare<double>("movej_tanh_scale", 3.0);
+            auto_declare<double>("movej_trajectory_duration", 3.0);
+            auto_declare<double>("movej_trajectory_blend_ratio", 0.0);
+
+            state_list_.movej = std::make_shared<StateMoveJ>(
+                ctrl_interfaces_, get_node(), joint_names_);
+
+            target_command_enabled_ = auto_declare<bool>("target_command_enabled", false);
+            target_command_close_config_ = auto_declare<int32_t>("target_command_close_config", 1);
+            target_command_open_config_ = auto_declare<int32_t>("target_command_open_config", 0);
+
+            if (target_command_enabled_)
+            {
+                RCLCPP_INFO(get_node()->get_logger(),
+                            "Target command enabled: close_config=%d, open_config=%d",
+                            target_command_close_config_, target_command_open_config_);
+            }
+
+            // 读取腰部升降配置
+            waist_lifting_enabled_ = auto_declare<bool>("waist_lifting_enabled", false);
+
+            // 声明腰部参数
+            if (waist_lifting_enabled_)
+            {
+                auto_declare<double>("waist_lifting_duration", 3.0);
+                auto_declare<std::vector<double>>("waist_default_parameter", {0.25, 1.0, 5.0});
+                std::string waist_lifting_type_ = auto_declare<std::string>("waist_lifting_type", "three_joint");
+                if (waist_lifting_type_ == "three_joint")
+                {
+                    auto_declare<double>("waist_l1", 0.322);
+                    auto_declare<double>("waist_l2", 0.355);
+                    auto_declare<std::vector<double>>("waist_rotation_direction", {1.0, 1.0, 1.0});
+                    auto_declare<std::vector<double>>("waist_angle_offset", {0.0, 0.0, 0.0});
+                }
+
+                RCLCPP_INFO(get_node()->get_logger(),
+                            "Waist lifting enabled for controller %s",
+                            controller_name_.c_str());
+            }
+
+            return CallbackReturn::SUCCESS;
+        }
+        catch (const std::exception& e)
+        {
+            fprintf(stderr, "Exception thrown during init stage with message: %s \n", e.what());
+            return controller_interface::CallbackReturn::ERROR;
+        }
+    }
+
+    controller_interface::CallbackReturn BasicJointController::on_configure(
+        const rclcpp_lifecycle::State& /*previous_state*/)
+    {
+        // Subscribe to FSM command (dedicated topic for state transitions)
+        fsm_command_subscription_ = get_node()->create_subscription<std_msgs::msg::Int32>(
+            "/fsm_command", 10, [this](const std_msgs::msg::Int32::SharedPtr msg)
+            {
+                ctrl_interfaces_.fsm_command_ = msg->data;
+            });
+
+
+        state_list_.movej->setupSubscriptions("target_joint_position", false);
+        state_list_.movej->setupTrajectorySubscription();
+        robot_description_subscription_ = get_node()->create_subscription<std_msgs::msg::String>(
+            "/robot_description", rclcpp::QoS(rclcpp::KeepLast(1)).transient_local(),
+            [this](const std_msgs::msg::String::SharedPtr msg)
+            {
+                state_list_.movej->updateJointLimitsFromURDF(msg->data);
+            });
+        state_list_.movej->setupJointTrajectoryService("joint_trajectory_with_para");
+
+        // 创建腰部升降规划器并传递给 StateMoveJ
+        if (waist_lifting_enabled_)
+        {
+            // 订阅腰部升降话题
+            std::string waist_lifting_topic = "/" + controller_name_ + "/waist_lifting";
+
+            waist_lifting_subscription_ = get_node()->create_subscription<std_msgs::msg::Float64>(
+                waist_lifting_topic, 10,
+                [this](const std_msgs::msg::Float64::SharedPtr msg)
+                {
+                    // 只有在 MOVEJ 状态时才处理
+                    if (!current_state_ || current_state_->state_name != FSMStateName::MOVEJ)
+                    {
+                        return;
+                    }
+
+                    // 通过 StateMoveJ 启动腰部升降
+                    if (state_list_.movej)
+                    {
+                        bool success = state_list_.movej->moveWaistLifting(
+                            msg->data); //腰部升降距离
+
+                        if (success)
+                        {
+                            RCLCPP_INFO(get_node()->get_logger(),
+                                        "Waist lifting command received: distance=%.3f",
+                                        msg->data);
+                        }
+                        else
+                        {
+                            RCLCPP_WARN(get_node()->get_logger(),
+                                        "waist lifting command failed");
+                        }
+                    }
+                });
+            // 订阅腰部升降speedj 指令
+            std::string waist_lifting_command_topic = "/" + controller_name_ + "/waist_lifting_command";
+
+            waist_lifting_command_subscription_ = get_node()->create_subscription<std_msgs::msg::Float64>(
+                waist_lifting_command_topic, 10,
+                [this](const std_msgs::msg::Float64::SharedPtr msg)
+                {
+                    // 只有在 MOVEJ 状态时才处理
+                    if (!current_state_ || current_state_->state_name != FSMStateName::MOVEJ)
+                    {
+                        return;
+                    }
+
+                    // 通过 StateMoveJ 启动腰部升降
+                    if (state_list_.movej)
+                    {
+                        bool success = state_list_.movej->setWaistLiftingFactor(msg->data);
+
+                        if (success)
+                        {
+                            // RCLCPP_INFO(get_node()->get_logger(),
+                            //             "Waist lifting command received: waist  %s",
+                            //             cmd_msg.c_str());
+                        }
+                        else
+                        {
+                            RCLCPP_WARN(get_node()->get_logger(),
+                                        "waist lifting command failed");
+                        }
+                    }
+                });
+
+            std::string waist_turning_command_topic = "/" + controller_name_ + "/waist_turning_command";
+            waist_turning_command_subscription_ = get_node()->create_subscription<std_msgs::msg::Float64>(
+                waist_turning_command_topic, 10,
+                [this](const std_msgs::msg::Float64::SharedPtr msg)
+                {
+                    if (!current_state_ || current_state_->state_name != FSMStateName::MOVEJ)
+                    {
+                        return;
+                    }
+
+                    if (state_list_.movej)
+                    {
+                        bool success = state_list_.movej->setWaistTurningFactor(msg->data);
+                        if (!success)
+                        {
+                            RCLCPP_WARN(get_node()->get_logger(),
+                                        "waist turning command failed");
+                        }
+                    }
+                });
+        }
+
+        // Subscribe to target_command topic for dexterous hand control (if enabled)
+        // Only effective when in MOVEJ state - directly sets target position without switching states
+        if (target_command_enabled_)
+        {
+            std::string target_command_topic = "/" + controller_name_ + "/target_command";
+            target_command_subscription_ = get_node()->create_subscription<std_msgs::msg::Int32>(
+                target_command_topic, rclcpp::QoS(10),
+                [this](const std_msgs::msg::Int32::SharedPtr msg)
+                {
+                    // Only process if current state is MOVEJ
+                    if (current_state_ && current_state_->state_name == FSMStateName::MOVEJ)
+                    {
+                        // Map command value to configuration index
+                        int32_t config_index = -1;
+                        if (msg->data == 0)
+                        {
+                            config_index = target_command_close_config_;
+                        }
+                        else if (msg->data == 1)
+                        {
+                            config_index = target_command_open_config_;
+                        }
+                        else
+                        {
+                            RCLCPP_WARN(get_node()->get_logger(),
+                                        "Invalid target_command value: %d (expected 0 or 1)", msg->data);
+                            return;
+                        }
+
+                        // Validate configuration index
+                        if (config_index < 0)
+                        {
+                            RCLCPP_WARN(get_node()->get_logger(),
+                                        "Invalid configuration index: %d (must be >= 0)", config_index);
+                            return;
+                        }
+
+                        // Get configuration from StateHome and set as target for StateMoveJ
+                        if (state_list_.home && state_list_.movej)
+                        {
+                            std::vector<double> target_config = state_list_.home->getConfiguration(
+                                static_cast<size_t>(config_index));
+
+                            if (!target_config.empty())
+                            {
+                                // Directly set target position in MOVEJ state
+                                state_list_.movej->setTargetPosition(target_config);
+                                RCLCPP_INFO(get_node()->get_logger(),
+                                            "Target command received: %d, setting MOVEJ target to configuration %d",
+                                            msg->data, config_index);
+                            }
+                            else
+                            {
+                                RCLCPP_WARN(get_node()->get_logger(),
+                                            "Configuration %d not available or invalid", config_index);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        RCLCPP_DEBUG(get_node()->get_logger(),
+                                     "Target command received but ignored (current state is not MOVEJ)");
+                    }
+                });
+            RCLCPP_INFO(get_node()->get_logger(),
+                        "Subscribed to target_command topic: %s (close_config=%d, open_config=%d)",
+                        target_command_topic.c_str(), target_command_close_config_, target_command_open_config_);
+        }
+        else
+        {
+            RCLCPP_DEBUG(get_node()->get_logger(), "Target command subscription disabled");
+        }
+
+
+        return CallbackReturn::SUCCESS;
+    }
+
+    controller_interface::CallbackReturn BasicJointController::on_activate(
+        const rclcpp_lifecycle::State& /*previous_state*/)
+    {
+        // clear out vectors in case of restart
+        ctrl_interfaces_.clear();
+
+        // assign command interfaces
+        for (auto& interface : command_interfaces_)
+        {
+            std::string interface_name = interface.get_interface_name();
+            if (const size_t pos = interface_name.find('/'); pos != std::string::npos)
+            {
+                command_interface_map_[interface_name.substr(pos + 1)]->push_back(interface);
+            }
+            else
+            {
+                command_interface_map_[interface_name]->push_back(interface);
+            }
+        }
+
+        // assign state interfaces
+        for (auto& interface : state_interfaces_)
+        {
+            state_interface_map_[interface.get_interface_name()]->push_back(interface);
+        }
+
+        // Initialize last sent joint positions from current state
+        // This ensures we have a baseline for smooth transitions to HOLD state
+        ctrl_interfaces_.initializeLastSentPositions();
+
+        // Initialize FSM
+        current_state_ = state_list_.hold;
+        current_state_->enter();
+        next_state_ = current_state_;
+        next_state_name_ = current_state_->state_name;
+        mode_ = FSMMode::NORMAL;
+
+        return CallbackReturn::SUCCESS;
+    }
+
+    controller_interface::CallbackReturn BasicJointController::on_deactivate(
+        const rclcpp_lifecycle::State& /*previous_state*/)
+    {
+        release_interfaces();
+        return CallbackReturn::SUCCESS;
+    }
+
+    controller_interface::CallbackReturn BasicJointController::on_cleanup(
+        const rclcpp_lifecycle::State& /*previous_state*/)
+    {
+        return CallbackReturn::SUCCESS;
+    }
+
+    controller_interface::CallbackReturn BasicJointController::on_error(
+        const rclcpp_lifecycle::State& /*previous_state*/)
+    {
+        return CallbackReturn::SUCCESS;
+    }
+
+    controller_interface::CallbackReturn BasicJointController::on_shutdown(
+        const rclcpp_lifecycle::State& /*previous_state*/)
+    {
+        return CallbackReturn::SUCCESS;
+    }
+
+    std::shared_ptr<FSMState> BasicJointController::getNextState(FSMStateName stateName) const
+    {
+        switch (stateName)
+        {
+        case FSMStateName::INVALID:
+            return state_list_.invalid;
+        case FSMStateName::HOME:
+            return state_list_.home;
+        case FSMStateName::HOLD:
+            return state_list_.hold;
+        case FSMStateName::MOVEJ:
+            return state_list_.movej;
+        default:
+            return state_list_.invalid;
+        }
+    }
+} // namespace basic_joint_controller
+
+#include "pluginlib/class_list_macros.hpp"
+PLUGINLIB_EXPORT_CLASS(basic_joint_controller::BasicJointController, controller_interface::ControllerInterface);

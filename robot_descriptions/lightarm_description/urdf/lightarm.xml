@@ -1,0 +1,81 @@
+<mujoco model="lightarm">
+  <compiler angle="radian" meshdir="../meshes"/>
+  <option integrator="implicitfast"/>
+
+  <default>
+    <default class="lightarm">
+      <joint damping="1" frictionloss="1"/>
+      <geom type="mesh" group="2" contype="0" conaffinity="0"/>
+    </default>
+  </default>
+
+  <asset>
+    <mesh name="link00_1" file="link00_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link01_1" file="link01_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link02_1" file="link02_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link03_1" file="link03_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link04_1" file="link04_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link05_1" file="link05_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="link06_1" file="link06_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="ee_1" file="ee_1.stl" scale="0.001 0.001 0.001"/>
+  </asset>
+
+  <worldbody>
+    <body name="link00_1" childclass="lightarm">
+      <inertial pos="9.128861251087292e-14 3.908321203505209e-17 0.027342821522920942" mass="0.6539073885968857" diaginertia="0.000942 0.000459 0.000776"/>
+      <geom mesh="link00_1" pos="0 0 -0.005"/>
+
+      <body name="link01_1" pos="0 0 0.01">
+        <joint name="joint1" axis="0 0 1" range="-1.570796 1.570796"/>
+        <inertial pos="3.8444878203490695e-05 -0.00823520173921257 0.10833160134177909" mass="0.9550758189325359" diaginertia="0.0023 0.002281 0.000671"/>
+        <geom mesh="link01_1" pos="0 0 -0.015"/>
+
+        <body name="link02_1" pos="0 0.0195 0.134485">
+          <joint name="joint2" axis="0 1 0" range="0 1.570796"/>
+          <inertial pos="-0.15340153011731356 -0.004315813972929508 2.9093593445495003e-07" mass="0.852193068818178" diaginertia="0.000268 0.007922 0.007714"/>
+          <geom mesh="link02_1" pos="0 -0.0195 -0.149485"/>
+
+          <body name="link03_1" pos="-0.3 0 0">
+            <joint name="joint3" axis="0 -1 0" range="0 1.047198"/>
+            <inertial pos="0.09725476186496826 -0.037238956689484015 0.056150353878646614" mass="1.3613217706155298" diaginertia="0.003934 0.013551 0.010403"/>
+            <geom mesh="link03_1" pos="0.3 -0.0195 -0.149485"/>
+
+            <body name="link04_1" pos="0.194856 0 0.1125">
+              <joint name="joint4" axis="0 1 0" range="-1.047198 0"/>
+              <inertial pos="0.03932815672623613 -0.011074026033700586 -0.013650642932399148" mass="0.5793551220442692" diaginertia="0.000321 0.001001 0.000982"/>
+              <geom mesh="link04_1" pos="0.105144 -0.0195 -0.261985"/>
+
+              <body name="link05_1" pos="0.08 -0.0265 -0.0275">
+                <joint name="joint5" axis="0 0 1" range="-0.349066 0.349066"/>
+                <inertial pos="0.009291930080067595 4.1044892892458384e-09 0.033017830085880495" mass="0.5883332672940143" diaginertia="0.000336 0.00047 0.000437"/>
+                <geom mesh="link05_1" pos="0.025144 0.007 -0.234485"/>
+                <body name="link06_1" pos="0.045 0 0.02805">
+                  <joint name="joint6" axis="1 0 0" range="-3.141593 3.141593"/>
+                  <inertial pos="0.027536415533965408 -6.071532165918825e-18 2.909359276825896e-07" mass="0.39121036852779095" diaginertia="0.000157 0.000179 0.000179"/>
+                  <geom mesh="link06_1" pos="-0.019856 0.007 -0.262535"/>
+                  <body name="ee_1" pos="0.09455 0 0">
+                    <inertial pos="0.002499715851498774 -1.8214596497756474e-17 2.9093593406637197e-07" mass="0.0015890175641857173" diaginertia="0.0 0.0 0.0"/>
+                    <geom mesh="ee_1" pos="-0.114406 0.007 -0.262535"/>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <motor class="lightarm" name="joint1" joint="joint1" forcerange="-100 100"/>
+    <motor class="lightarm" name="joint2" joint="joint2" forcerange="-100 100"/>
+    <motor class="lightarm" name="joint3" joint="joint3" forcerange="-100 100"/>
+    <motor class="lightarm" name="joint4" joint="joint4" forcerange="-100 100"/>
+    <motor class="lightarm" name="joint5" joint="joint5" forcerange="-100 100"/>
+    <motor class="lightarm" name="joint6" joint="joint6" forcerange="-100 100"/>
+  </actuator>
+
+  <keyframe>
+    <key name="home" qpos="0 0.8 0.3 0.4 -1.2 0"/>
+  </keyframe>
+</mujoco>

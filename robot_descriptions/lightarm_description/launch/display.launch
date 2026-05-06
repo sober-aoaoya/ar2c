@@ -1,0 +1,15 @@
+<launch>
+  <arg name="model" default="$(find-pkg-share lightarm_description)/urdf/lightarm.xacro"/>
+  <arg name="gui" default="true"/>
+  <arg name="rvizconfig" default="$(find-pkg-share lightarm_description)/config/display.rviz"/>
+
+  <node pkg="robot_state_publisher" exec="robot_state_publisher" output="screen">
+    <param name="robot_description" value="$(command 'xacro $(var model)')"/>
+  </node>
+
+  <node pkg="joint_state_publisher_gui" exec="joint_state_publisher_gui" output="screen" if="$(var gui)">
+    <param name="robot_description" value="$(command 'xacro $(var model)')"/>
+  </node>
+
+  <node pkg="rviz2" exec="rviz2" output="screen" args="-d $(var rvizconfig)"/>
+</launch>

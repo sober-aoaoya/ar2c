@@ -1,0 +1,9 @@
+node_name: z1_mujoco_hardware_node
+cmd_topic: mit_joint_commands_sim
+state_topic: arm_joint_states
+default_kp: 800,1200,1200,800,600,400,400
+default_kd: 8,8,8,8,8,8,6
+max_velocity: 3.1415,3.1415,3.1415,3.1415,3.1415,3.1415,3.1415
+max_torque: 30,60,30,30,30,30,30
+internal_state_fallback: true
+internal_state_gain: 10.0

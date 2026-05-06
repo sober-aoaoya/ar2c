@@ -1,0 +1,131 @@
+//
+// Created by tlab-uav on 24-9-13.
+//
+
+#ifndef JOYSTICK_TELEOP_H
+#define JOYSTICK_TELEOP_H
+
+#include <rclcpp/rclcpp.hpp>
+#include <sensor_msgs/msg/joy.hpp>
+#include <arms_ros2_control_msgs/msg/inputs.hpp>
+#include <std_msgs/msg/int32.hpp>
+#include <std_msgs/msg/float64.hpp>
+#include <geometry_msgs/msg/twist.hpp>
+#include <vector>
+
+class JoystickTeleop final : public rclcpp::Node {
+public:
+    JoystickTeleop();
+
+    ~JoystickTeleop() override = default;
+
+private:
+    void joy_callback(sensor_msgs::msg::Joy::SharedPtr msg);
+    void processButtons(const sensor_msgs::msg::Joy::SharedPtr msg);
+    void processAxes(const sensor_msgs::msg::Joy::SharedPtr msg);
+    void processChassisAxes(const sensor_msgs::msg::Joy::SharedPtr msg);
+    double applyDeadzone(double value, double deadzone = 0.1) const;
+    void ensureNeutralAxesInitialized(const sensor_msgs::msg::Joy::SharedPtr msg);
+    void updateNeutralAxes(const sensor_msgs::msg::Joy::SharedPtr msg);
+    double getAxisValue(const sensor_msgs::msg::Joy::SharedPtr msg, int index) const;
+    void loadButtonMapping();
+    void printButtonMapping();
+
+    arms_ros2_control_msgs::msg::Inputs inputs_;
+    rclcpp::Publisher<arms_ros2_control_msgs::msg::Inputs>::SharedPtr publisher_;
+    rclcpp::Publisher<std_msgs::msg::Int32>::SharedPtr fsm_command_publisher_;
+    rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr chassis_publisher_;
+    rclcpp::Subscription<sensor_msgs::msg::Joy>::SharedPtr subscription_;
+
+    rclcpp::Publisher<std_msgs::msg::Float64>::SharedPtr waist_lifting_publisher_;
+    rclcpp::Publisher<std_msgs::msg::Float64>::SharedPtr waist_turning_publisher_;
+
+    // Control parameters
+    double updateRate_;
+    
+    // State management
+    bool enabled_;
+    rclcpp::Time lastUpdateTime_;
+    
+    // Control mode (ARM_MODE or CHASSIS_MODE)
+    enum ControlMode {
+        ARM_MODE = 0,      // 控制机械臂
+        CHASSIS_MODE = 1   // 控制底盘
+    };
+    ControlMode current_mode_;
+    
+    // Button state tracking for edge detection
+    bool last_x_pressed_;
+    bool last_a_pressed_;
+    bool last_b_pressed_;
+    bool last_y_pressed_;
+    bool last_lb_pressed_;
+    bool last_rb_pressed_;
+    bool last_back_pressed_;
+    bool last_start_pressed_;
+    bool last_left_stick_pressed_;
+    bool last_right_stick_pressed_;
+    
+    // Target arm selection (1=left, 2=right)
+    int32_t currentTarget_;
+
+    // Gripper command state tracking (removed - using target_command subscriptions instead)
+
+    // Separate gripper states for left and right arms (like task3)
+    bool left_gripper_open_;   // Left arm gripper state
+    bool right_gripper_open_;  // Right arm gripper state
+    
+    // Button mapping configuration
+    struct ButtonMapping {
+        int x_button;
+        int a_button;
+        int b_button;
+        int y_button;
+        int lb_button;
+        int rb_button;
+        int back_button;
+        int start_button;
+        int left_stick_button;
+        int right_stick_button;
+    } button_map_;
+    
+    // Axes mapping configuration
+    struct AxesMapping {
+        int left_stick_x;
+        int left_stick_y;
+        int right_stick_x;
+        int right_stick_y;
+        int dpad_x;
+        int dpad_y;
+        double deadzone;
+        double dpad_deadzone;
+    } axes_map_;
+    
+    // Mirror movement configuration
+    bool mirror_movement_;
+    
+    // Speed mode (true = high speed, false = low speed)
+    bool high_speed_mode_;
+    
+    // Speed scaling factors
+    double low_speed_scale_;
+    double high_speed_scale_;
+    // Activation threshold for arm axes in ARM mode
+    double arm_axes_activation_threshold_{0.5};
+    
+    // Chassis speed scaling factors
+    double chassis_linear_scale_;
+    double chassis_angular_scale_;
+    
+    // Chassis command message
+    geometry_msgs::msg::Twist chassis_cmd_;
+    
+    // Last FSM command sent (to detect transition to 0)
+    int32_t last_fsm_command_;
+    bool neutral_axes_initialized_{false};
+    std::vector<float> neutral_axes_;
+    double neutral_update_alpha_{0.03};
+    double neutral_update_window_{0.35};
+};
+
+#endif //JOYSTICK_TELEOP_H 

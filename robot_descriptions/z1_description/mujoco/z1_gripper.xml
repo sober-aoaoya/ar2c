@@ -1,0 +1,83 @@
+<mujoco model="z1_gripper">
+  <compiler angle="radian" autolimits="true" meshdir="../meshes/collision"/>
+  <option timestep="0.001" gravity="0 0 -9.81" integrator="RK4"/>
+
+  <asset>
+    <mesh name="link00_mesh" file="z1_Link00.STL"/>
+    <mesh name="link01_mesh" file="z1_Link01.STL"/>
+    <mesh name="link02_mesh" file="z1_Link02.STL"/>
+    <mesh name="link03_mesh" file="z1_Link03.STL"/>
+    <mesh name="link04_mesh" file="z1_Link04.STL"/>
+    <mesh name="link05_mesh" file="z1_Link05.STL"/>
+    <mesh name="link06_mesh" file="z1_Link06.STL"/>
+    <mesh name="gripper_stator_mesh" file="z1_GripperStator.STL"/>
+    <mesh name="gripper_mover_mesh" file="z1_GripperMover.STL"/>
+  </asset>
+
+  <default>
+    <joint damping="1.0" armature="0.01"/>
+    <geom type="mesh" group="2" contype="0" conaffinity="0" rgba="0.75 0.75 0.78 1.0"/>
+    <motor ctrllimited="false"/>
+  </default>
+
+  <worldbody>
+    <body name="link00" pos="0 0 0">
+      <inertial pos="-0.00334984 -0.00013615 0.02495843" mass="0.47247481" diaginertia="0.00037937 0.00041521 0.00053066"/>
+      <geom mesh="link00_mesh" pos="0 0 0"/>
+      <body name="link01" pos="0 0 0.0585">
+        <joint name="joint1" axis="0 0 1" range="-2.6179938779914944 2.6179938779914944"/>
+        <inertial pos="0.00000247 -0.00025198 0.02317169" mass="0.67332551" diaginertia="0.00128328 0.00071931 0.00083936"/>
+        <geom mesh="link01_mesh" pos="0 0 0"/>
+        <body name="link02" pos="0 0 0.045">
+          <joint name="joint2" axis="0 1 0" range="0.0 2.9670597283903604"/>
+          <inertial pos="-0.11012601 0.00240029 0.00158266" mass="1.19132258" diaginertia="0.00102138 0.02429457 0.02466114"/>
+          <geom mesh="link02_mesh" pos="0 0 0"/>
+          <body name="link03" pos="-0.35 0 0">
+            <joint name="joint3" axis="0 1 0" range="-2.8797932657906435 0.0"/>
+            <inertial pos="0.10609208 -0.00541815 0.03476383" mass="0.83940874" diaginertia="0.00108061 0.00954238 0.00886621"/>
+            <geom mesh="link03_mesh" pos="0 0 0"/>
+            <body name="link04" pos="0.218 0 0.057">
+              <joint name="joint4" axis="0 1 0" range="-1.5184364492350666 1.5184364492350666"/>
+              <inertial pos="0.04366681 0.00364738 -0.00170192" mass="0.56404563" diaginertia="0.00031576 0.00092996 0.00097912"/>
+              <geom mesh="link04_mesh" pos="0 0 0"/>
+              <body name="link05" pos="0.07 0 0">
+                <joint name="joint5" axis="0 0 1" range="-1.3439035240356338 1.3439035240356338"/>
+                <inertial pos="0.03121533 0 0.00646316" mass="0.38938492" diaginertia="0.00017605 0.00055896 0.0005386"/>
+                <geom mesh="link05_mesh" pos="0 0 0"/>
+                <body name="link06" pos="0.0492 0 0">
+                  <joint name="joint6" axis="1 0 0" range="-2.792526803190927 2.792526803190927"/>
+                  <inertial pos="0.0241569 -0.00017355 -0.00143876" mass="0.28875807" diaginertia="0.00018328 0.0001475 0.0001468"/>
+                  <geom mesh="link06_mesh" pos="0 0 0"/>
+
+                  <body name="gripperStator" pos="0.051 0 0">
+                    <inertial pos="0.04764427 -0.00035819 -0.00249162" mass="0.52603655" diaginertia="0.00038683 0.00068614 0.00066293"/>
+                    <geom mesh="gripper_stator_mesh" pos="0 0 0"/>
+                    <body name="gripperMover" pos="0.049 0 0">
+                      <joint name="jointGripper" axis="0 1 0" range="-1.5707963267948966 0.0"/>
+                      <inertial pos="0.01320633 0.00476708 0.00380534" mass="0.27621302" diaginertia="0.00017716 0.00026787 0.00035728"/>
+                      <geom mesh="gripper_mover_mesh" pos="0 0 0"/>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <motor name="joint1" joint="joint1" forcerange="-30 30"/>
+    <motor name="joint2" joint="joint2" forcerange="-60 60"/>
+    <motor name="joint3" joint="joint3" forcerange="-30 30"/>
+    <motor name="joint4" joint="joint4" forcerange="-30 30"/>
+    <motor name="joint5" joint="joint5" forcerange="-30 30"/>
+    <motor name="joint6" joint="joint6" forcerange="-30 30"/>
+    <motor name="jointGripper" joint="jointGripper" forcerange="-20 20"/>
+  </actuator>
+
+  <keyframe>
+    <key name="home" qpos="0 0.2 -1.0 0.4 0 0 0"/>
+  </keyframe>
+</mujoco>

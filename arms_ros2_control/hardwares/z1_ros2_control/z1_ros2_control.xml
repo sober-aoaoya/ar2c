@@ -1,0 +1,7 @@
+<library path="z1_ros2_control">
+  <class name="z1_ros2_control/Z1HardwareInterface"
+         type="unitree::z1::HardwareInterface"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>Unitree Z1 ros2_control hardware interface.</description>
+  </class>
+</library>

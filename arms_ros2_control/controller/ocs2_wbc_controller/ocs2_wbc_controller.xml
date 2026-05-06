@@ -1,0 +1,12 @@
+<library path="ocs2_wbc_controller">
+  <class
+    name="ocs2_wbc_controller/Ocs2WbcController"
+    type="ocs2_wbc_controller::Ocs2WbcController"
+    base_class_type="controller_interface::ControllerInterface">
+    <description>
+      QP-based whole-body controller for fixed-base manipulators.
+      Decision variables: x = [ddq(n), F_ee(6), tau(n)]
+      FSM states: HOLD → HOME / WORK → WBC
+    </description>
+  </class>
+</library>

@@ -1,0 +1,11 @@
+can_interface: can0
+can_fd: true
+recv_timeout_us: 500
+publish_mujoco_cmd: true
+cmd_topic: mit_joint_commands
+motor_types: DM4340,DM6248,DM4340,DM4340,DM4340,DM4340
+send_can_ids: 0x01,0x02,0x03,0x04,0x05,0x06
+recv_can_ids: 0x11,0x12,0x13,0x14,0x15,0x16
+default_kp: 180.0,200.0,200.0,180.0,180.0,200.0
+default_kd: 5.0,5.0,5.0,5.0,5.0,5.0
+max_velocity: 1.0,1.0,1.0,1.0,1.0,1.0
