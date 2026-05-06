@@ -1,0 +1,205 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 500
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    ocs2_arm_controller:
+      type: ocs2_arm_controller/Ocs2ArmController
+
+    ocs2_wbc_controller:
+      type: ocs2_wbc_controller/Ocs2WbcController
+
+    ee_6d_track_controller:
+      type: ee_6d_track_controller/Ee6DTrackController
+
+ocs2_arm_controller:
+  ros__parameters:
+    update_rate: 500
+    robot_name: lightarm
+    robot_type: ""
+    info_file_name: task
+    command_prefix: ""
+
+    joints:
+      - joint1
+      - joint2
+      - joint3
+      - joint4
+      - joint5
+      - joint6
+
+    home_pos:
+      - 0.0
+      - 0.8
+      - 0.3
+      - 0.4
+      - -1.2
+      - 0.0
+
+    rest_pos:
+      - 0.0
+      - 0.8
+      - 0.3
+      - 0.4
+      - -1.2
+      - 0.0
+
+    command_interfaces:
+      - position
+      - velocity
+      - effort
+      - kp
+      - kd
+    state_interfaces:
+      - position
+      - velocity
+      - effort
+
+    default_gains:
+      - 10.0
+      - 2.0
+
+    pd_gains:
+      - 10.0
+      - 2.0
+
+ocs2_wbc_controller:
+  ros__parameters:
+    update_rate: 500
+    command_prefix: ""
+    hardware: "auto"
+    joints:
+      - joint1
+      - joint2
+      - joint3
+      - joint4
+      - joint5
+      - joint6
+    command_interfaces:
+      - position
+      - velocity
+      - effort
+      - kp
+      - kd
+    state_interfaces:
+      - position
+      - velocity
+      - effort
+
+    home_pos:
+      - 0.0
+      - 0.8
+      - 0.3
+      - 0.4
+      - 1.2
+      - 0.0
+    work_pos:
+      - 0.0
+      - 1.2
+      - 1.0
+      - 0.5
+      - 0.0
+      - 0.0
+
+    base_frame: "world"
+    ee_frame: "link06"
+    switch_command_base: 100
+
+    wbc.loop_rate: 500.0
+    wbc.enable_dynamics_projection: true
+    wbc.enable_force_task: true
+    wbc.use_wrench_feedback: false
+
+    wbc.topic.ee_pose_cmd: "/wbc/ee_pose_cmd"
+    wbc.topic.ee_twist_cmd: "/wbc/ee_twist_cmd"
+    wbc.topic.ee_wrench_cmd: "/wbc/ee_wrench_cmd"
+    wbc.topic.ee_wrench_state: "/wbc/ee_wrench_state"
+    wbc.target.enable_internal_twist_integration: true
+    wbc.target.zero_twist_on_pose_cmd: true
+    wbc.target.twist_cmd_timeout: 0.2
+    wbc.target.ee_position_distance_constraint: 0.15
+
+    wbc.qp.max_iteration: 50
+    wbc.qp.hessian_regularization: 1.0e-6
+    wbc.qp.constraint_tolerance: 1.0e-6
+
+    wbc.gain.joint_pd_kp: 20.0
+    wbc.gain.joint_pd_kd: 5.0
+    wbc.gain.ee_pos_kp: 10.0
+    wbc.gain.ee_pos_kd: 4.0
+    wbc.gain.ee_ori_kp: 8.0
+    wbc.gain.ee_ori_kd: 3.0
+    wbc.gain.ee_force_kp: 0.15
+    wbc.gain.ee_torque_kp: 0.08
+
+    wbc.weight.ee_pose: 6.0
+    wbc.weight.ee_twist: 1.5
+    wbc.weight.ee_wrench: 0.35
+    wbc.weight.joint_pd: 1.2
+    wbc.weight.prior: 4.0
+    wbc.weight.ddq_reg: 5.0e-3
+    wbc.weight.tau_reg: 1.0e-3
+    wbc.weight.fc_reg: 5.0e-3
+
+    wbc.limit.ddq: 20.0
+    wbc.limit.tau: 60.0
+    wbc.limit.force: 120.0
+    wbc.limit.torque: 20.0
+
+ee_6d_track_controller:
+  ros__parameters:
+    update_rate: 500
+    command_prefix: ""
+    joints:
+      - joint1
+      - joint2
+      - joint3
+      - joint4
+      - joint5
+      - joint6
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+
+    home_pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+    work_pos:
+      - 0.0
+      - 1.2
+      - 1.0
+      - 0.4
+      - 0.0
+      - 0.0
+    base_frame: "world"
+    ee_frame: "link06_1"
+
+    home_duration: 2.5
+    home_interpolation_type: "tanh"
+    home_tanh_scale: 4.0
+    hold_position_threshold: 0.1
+    movej_duration: 2.0
+    movej_interpolation_type: "tanh"
+    movej_tanh_scale: 4.0
+    movej_trajectory_duration: 2.0
+    movej_trajectory_blend_ratio: 0.0
+
+    control_input_topic: "/control_input"
+    track6d:
+      linear_scale: 0.10
+      angular_scale: 0.6
+      use_local_frame: false
+      target_id: 1
+      position_gain: 2.2
+      orientation_gain: 1.8
+      damping: 0.03
+      max_delta_q: 0.03
+      axis_length: 0.05

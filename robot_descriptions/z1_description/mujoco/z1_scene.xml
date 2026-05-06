@@ -1,0 +1,20 @@
+<mujoco model="z1_scene">
+  <include file="z1_arm.xml"/>
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.25 0.25 0.25" specular="0.1 0.1 0.1"/>
+    <rgba haze="0.15 0.2 0.28 1"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.2 0.3 0.4" rgb2="0 0 0" width="512" height="3072"/>
+    <texture type="2d" name="ground_tex" builtin="checker" rgb1="0.2 0.25 0.3" rgb2="0.1 0.12 0.15" width="300" height="300"/>
+    <material name="ground_mat" texture="ground_tex" texrepeat="8 8" reflectance="0.2"/>
+  </asset>
+
+  <worldbody>
+    <light name="sun" pos="0 0 2.5" dir="0 0 -1" directional="true"/>
+    <geom name="ground" type="plane" size="2 2 0.1" material="ground_mat"/>
+    <camera name="overview" pos="1.2 -1.2 0.9" xyaxes="0.7 0.7 0 -0.3 0.3 0.9"/>
+  </worldbody>
+</mujoco>

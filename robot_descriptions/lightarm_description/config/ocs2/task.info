@@ -1,0 +1,248 @@
+model_information
+{
+  manipulatorModelType 0
+  removeJoints
+  {
+  }
+  baseFrame "world"
+  eeFrame "ee_1"
+}
+
+model_settings
+{
+  usePreComputation true
+  recompileLibraries true
+}
+
+ddp
+{
+  algorithm SLQ
+  nThreads 3
+  threadPriority 50
+  maxNumIterations 1
+  minRelCost 0.1
+  constraintTolerance 1e-3
+  displayInfo false
+  displayShortSummary false
+  checkNumericalStability false
+  debugPrintRollout false
+  debugCaching false
+  AbsTolODE 1e-5
+  RelTolODE 1e-3
+  maxNumStepsPerSecond 100000
+  timeStep 1e-3
+  backwardPassIntegratorType ODE45
+  constraintPenaltyInitialValue 20.0
+  constraintPenaltyIncreaseRate 2.0
+  preComputeRiccatiTerms true
+  useFeedbackPolicy false
+  strategy LINE_SEARCH
+  lineSearch
+  {
+    minStepLength 1e-2
+    maxStepLength 1.0
+    hessianCorrectionStrategy DIAGONAL_SHIFT
+    hessianCorrectionMultiple 1e-3
+  }
+}
+
+rollout
+{
+  AbsTolODE 1e-5
+  RelTolODE 1e-3
+  timeStep 1e-2
+  integratorType ODE45
+  maxNumStepsPerSecond 100000
+  checkNumericalStability false
+}
+
+mpc
+{
+  timeHorizon 1.5
+  solutionTimeWindow -1
+  coldStart false
+  debugPrint false
+  mpcDesiredFrequency 100
+  mrtDesiredFrequency 500
+}
+
+initialState
+{
+  base
+  {
+    defaultManipulator
+    {
+    }
+    floatingArmManipulator
+    {
+      (0,0) 0.0
+      (1,0) 0.0
+      (2,0) 0.0
+      (3,0) 0.0
+      (4,0) 0.0
+      (5,0) 0.0
+    }
+    fullyActuatedFloatingArmManipulator
+    {
+      (0,0) 0.0
+      (1,0) 0.0
+      (2,0) 0.0
+      (3,0) 0.0
+      (4,0) 0.0
+      (5,0) 0.0
+    }
+    wheelBasedMobileManipulator
+    {
+      (0,0) 0.0
+      (1,0) 0.0
+      (2,0) 0.0
+    }
+  }
+  arm
+  {
+    (0,0) 0.0
+    (1,0) 0.8
+    (2,0) 0.3
+    (3,0) 0.4
+    (4,0) -1.2
+    (5,0) 0.0
+  }
+}
+
+inputCost
+{
+  R
+  {
+    base
+    {
+      defaultManipulator
+      {
+      }
+      floatingArmManipulator
+      {
+      }
+      fullyActuatedFloatingArmManipulator
+      {
+        scaling 1e-2
+        (0,0) 5.0
+        (1,1) 5.0
+        (2,2) 5.0
+        (3,3) 5.0
+        (4,4) 5.0
+        (5,5) 5.0
+      }
+      wheelBasedMobileManipulator
+      {
+        scaling 1e-2
+        (0,0) 5.0
+        (1,1) 5.0
+      }
+    }
+    arm
+    {
+      scaling 1e-3
+      (0,0) 1.0
+      (1,1) 1.0
+      (2,2) 1.0
+      (3,3) 1.0
+      (4,4) 1.0
+      (5,5) 1.0
+    }
+  }
+}
+
+endEffector
+{
+  muPosition 10.0
+  muOrientation 5.0
+}
+
+finalEndEffector
+{
+  muPosition 10.0
+  muOrientation 5.0
+}
+
+selfCollision
+{
+  activate false
+  collisionObjectPairs
+  {
+  }
+  collisionLinkPairs
+  {
+  }
+  minimumDistance 0.03
+  mu 1e-2
+  delta 1e-3
+}
+
+jointPositionLimits
+{
+  activate true
+  mu 0.001
+  delta 1e-3
+}
+
+jointVelocityLimits
+{
+  mu 0.01
+  delta 1e-3
+  lowerBound
+  {
+    base
+    {
+      defaultManipulator
+      {
+      }
+      floatingArmManipulator
+      {
+      }
+      fullyActuatedFloatingArmManipulator
+      {
+      }
+      wheelBasedMobileManipulator
+      {
+      }
+    }
+    arm
+    {
+      (0,0) -2.0
+      (1,0) -2.0
+      (2,0) -2.0
+      (3,0) -2.0
+      (4,0) -2.0
+      (5,0) -2.0
+    }
+  }
+  upperBound
+  {
+    base
+    {
+      defaultManipulator
+      {
+      }
+      floatingArmManipulator
+      {
+      }
+      fullyActuatedFloatingArmManipulator
+      {
+      }
+      wheelBasedMobileManipulator
+      {
+      }
+    }
+    arm
+    {
+      (0,0) 2.0
+      (1,0) 2.0
+      (2,0) 2.0
+      (3,0) 2.0
+      (4,0) 2.0
+      (5,0) 2.0
+    }
+  }
+}
+
+dual_arm_mode false
+control_base_frame world

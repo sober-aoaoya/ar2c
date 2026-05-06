@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<!--
+  MIT 电机控制消息包
+  功能：定义 MIT 电机控制模式的消息格式
+  
+  MIT 控制模式：
+  - q: 目标位置
+  - dq: 目标速度
+  - kp: 位置增益（刚度）
+  - kd: 速度增益（阻尼）
+  - tau: 前馈力矩
+  
+  电机执行的控制律：
+  tau = kp * (q_des - q) + kd * (dq_des - dq) + tau_ff
+-->
+<package format="3">
+  <name>mit_motor_msgs</name>
+  <version>0.0.1</version>
+  <description>MIT 电机控制模式消息 (q, dq, kp, kd, tau)</description>
+
+  <maintainer email="you@example.com">you</maintainer>
+  <license>Apache-2.0</license>
+
+  <!-- 构建工具 -->
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- ROS2 接口生成工具 -->
+  <build_depend>rosidl_default_generators</build_depend>
+  <exec_depend>rosidl_default_runtime</exec_depend>
+
+  <!-- 依赖：内置接口（Time 等） -->
+  <depend>builtin_interfaces</depend>
+
+  <!-- 声明为 ROS2 接口包 -->
+  <member_of_group>rosidl_interface_packages</member_of_group>
+</package>

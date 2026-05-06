@@ -1,0 +1,50 @@
+/**:
+  ros__parameters:
+    use_sim_time: false
+    frame_id: "world"
+    publish_rate_hz: 50.0
+
+    # Task switch topic:
+    #   0 = stop
+    #   1 = two-point pose tracking
+    #   2 = twist tracking
+    #   3 = circle tracking
+    task_command_topic: "/wbc_demo/task_command"
+    fsm_command_topic: "/fsm_command"
+    pose_cmd_topic: "/wbc/ee_pose_cmd"
+    twist_cmd_topic: "/wbc/ee_twist_cmd"
+
+    # If enabled, the demo publishes WORK(102) and then WBC(103)
+    # before starting the selected task.
+    auto_switch_to_wbc: true
+    auto_start_task: 0
+    auto_start_delay_sec: 2.0
+    work_transition_delay_sec: 0.5
+    wbc_transition_delay_sec: 0.8
+
+    # Task 1: alternate between two EE poses every period seconds.
+    # If two_point_count <= 0, the task runs forever until command 0 is sent.
+    two_point_period_sec: 5.0
+    two_point_count: 6
+    two_point_start_with_a: true
+    point_a_position: [0.35, -0.10, 0.25]
+    point_a_orientation_wxyz: [1.0, 0.0, 0.0, 0.0]
+    point_b_position: [0.35, 0.10, 0.25]
+    point_b_orientation_wxyz: [1.0, 0.0, 0.0, 0.0]
+
+    # Task 2: publish a constant EE twist for the given duration.
+    # If twist_duration_sec <= 0, the task runs forever until command 0.
+    twist_duration_sec: 3.0
+    twist_linear: [0.0, -0.03, -0.03]
+    twist_angular: [0.0, 0.0, 0.0]
+
+    # Task 3: publish a circular EE pose trajectory.
+    # Supported planes: xy / xz / yz
+    # If circle_duration_sec <= 0, the task runs forever until command 0.
+    circle_center: [0.35, 0.0, 0.35]
+    circle_radius: 0.08
+    circle_plane: "yz"
+    circle_duration_sec: 10.0
+    circle_angular_speed: 0.6
+    circle_start_angle: 0.0
+    circle_orientation_wxyz: [1.0, 0.0, 0.0, 0.0]

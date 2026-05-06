@@ -1,0 +1,8 @@
+<library path="lightarm_ros2_control">
+  <class
+    name="lightarm_ros2_control/LightarmHardwareInterface"
+    type="lightarm_ros2_control::LightarmHardwareInterface"
+    base_class_type="hardware_interface::SystemInterface">
+    <description>Lightarm ros2_control hardware interface with OpenArm CAN.</description>
+  </class>
+</library>

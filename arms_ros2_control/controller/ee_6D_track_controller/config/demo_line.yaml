@@ -1,0 +1,54 @@
+demo_line:
+  ros__parameters:
+    base_frame: "world"
+    ee_frame: "link06_1"
+    #ee_frame: "link06"
+    control_input_topic: "/control_input"
+    fsm_topic: "/fsm_command"
+    start_topic: "/demo_line/start"
+    export_topic: "/demo_line/export_csv"
+
+    timer_hz: 500.0
+    target_id: 1
+    #robot_name: "z1"
+    robot_name: "lightarm"
+
+    linear_scale: 0.8
+    angular_scale: 1.2
+    use_local_frame: false
+    kp_pos: 5.0
+    kp_ang: 4.0
+    max_lin_vel: 3.14
+    max_ang_vel: 3.14
+    max_input_linear: 3.14
+    max_input_angular: 3.14
+
+    pre_move_duration: 0.5
+    cycle_period: 8.0
+
+    point_a.x: -0.1
+    point_a.y: 0.35
+    point_a.z: 0.35
+    point_a.roll: 0.0
+    point_a.pitch: 0.0
+    point_a.yaw: 0.0
+
+    point_b.x: 0.1
+    point_b.y: 0.35
+    point_b.z: 0.35
+    point_b.roll: 0.0
+    point_b.pitch: 0.0
+    point_b.yaw: 0.0
+
+    auto_export_csv: true
+    csv_path: "/home/zhangay/Workspace/Graduate/Lightarm/ros2_ws/src/arms_ros2_control/controller/ee_6D_track_controller/scripts/test_output/demo_line/demo_line_metrics.csv"
+    result_csv_path: "/home/zhangay/Workspace/Graduate/Lightarm/ros2_ws/src/arms_ros2_control/controller/ee_6D_track_controller/scripts/test_output/demo_line/demo_line_result.csv"
+    arrival_csv_path: "/home/zhangay/Workspace/Graduate/Lightarm/ros2_ws/src/arms_ros2_control/controller/ee_6D_track_controller/scripts/test_output/demo_line/demo_line_arrival.csv"
+    result_output_dir: "/home/zhangay/Workspace/Graduate/Lightarm/ros2_ws/src/arms_ros2_control/controller/ee_6D_track_controller/scripts/test_output/demo_line"
+    metrics_hz: 50.0
+    test_cycle_multiple: 3
+    test_environment: "mujoco"
+    #test_environment: "mock_component"
+    #test_environment: "real"
+    analysis_plot_png: "/home/zhangay/Workspace/Graduate/Lightarm/ros2_ws/src/arms_ros2_control/controller/ee_6D_track_controller/scripts/test_output/demo_line/demo_line_errors.png"
+    analysis_summary_csv: "/home/zhangay/Workspace/Graduate/Lightarm/ros2_ws/src/arms_ros2_control/controller/ee_6D_track_controller/scripts/test_output/demo_line/demo_line_summary.csv"

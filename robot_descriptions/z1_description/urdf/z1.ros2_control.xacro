@@ -1,0 +1,184 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="z1_ros2_control"
+               params="
+               name:='z1'
+               ros2_control_hardware_type:='mock_components'
+               sim_mujoco:=true
+               gazebo:=false
+               with_gripper:=false">
+    <xacro:property name="z1_real_param_file" value="$(find z1_description)/config/ros2_control/z1_real_hardware_params.yaml"/>
+    <xacro:property name="z1_mujoco_param_file" value="$(find z1_description)/config/ros2_control/z1_mujoco_hardware_params.yaml"/>
+    <xacro:property name="z1_real_param" value="${xacro.load_yaml(z1_real_param_file)}"/>
+    <xacro:property name="z1_mujoco_param" value="${xacro.load_yaml(z1_mujoco_param_file)}"/>
+    <ros2_control name="${name}" type="system">
+      <hardware>
+        <xacro:if value="${gazebo}">
+          <plugin>ign_ros2_control/IgnitionSystem</plugin>
+        </xacro:if>
+        <xacro:unless value="${gazebo}">
+          <xacro:if value="${ros2_control_hardware_type == 'mujoco'}">
+            <plugin>mujoco_ros2_control/MujocoSystemInterface</plugin>
+            <param name="node_name">${z1_mujoco_param['node_name']}</param>
+            <param name="cmd_topic">${z1_mujoco_param['cmd_topic']}</param>
+            <param name="state_topic">${z1_mujoco_param['state_topic']}</param>
+            <param name="default_kp">${z1_mujoco_param['default_kp']}</param>
+            <param name="default_kd">${z1_mujoco_param['default_kd']}</param>
+            <param name="max_velocity">${z1_mujoco_param['max_velocity']}</param>
+            <param name="max_torque">${z1_mujoco_param['max_torque']}</param>
+            <param name="internal_state_fallback">${z1_mujoco_param['internal_state_fallback']}</param>
+            <param name="internal_state_gain">${z1_mujoco_param['internal_state_gain']}</param>
+          </xacro:if>
+          <xacro:unless value="${ros2_control_hardware_type == 'mujoco'}">
+            <xacro:if value="${sim_mujoco}">
+              <plugin>mock_components/GenericSystem</plugin>
+            </xacro:if>
+            <xacro:unless value="${sim_mujoco}">
+              <plugin>z1_ros2_control/Z1HardwareInterface</plugin>
+              <param name="gripper">${with_gripper}</param>
+              <param name="arm_max_torque">${z1_real_param['arm_max_torque']}</param>
+              <param name="gripper_max_torque">${z1_real_param['gripper_max_torque']}</param>
+              <param name="default_kp">${z1_real_param['default_kp']}</param>
+              <param name="default_kd">${z1_real_param['default_kd']}</param>
+            </xacro:unless>
+          </xacro:unless>
+        </xacro:unless>
+      </hardware>
+      <joint name="joint1">
+        <command_interface name="position">
+          <param name="min">${joint1_PositionMin}</param>
+          <param name="max">${joint1_PositionMax}</param>
+        </command_interface>
+        <command_interface name="velocity">
+          <param name="min">-${velocityMax}</param>
+          <param name="max">${velocityMax}</param>
+        </command_interface>
+        <command_interface name="effort">
+          <param name="min">-${torqueMax}</param>
+          <param name="max">${torqueMax}</param>
+        </command_interface>
+        <command_interface name="kp"/>
+        <command_interface name="kd"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+        <state_interface name="effort"/>
+      </joint>
+      <joint name="joint2">
+        <command_interface name="position">
+          <param name="min">${joint2_PositionMin}</param>
+          <param name="max">${joint2_PositionMax}</param>
+        </command_interface>
+        <command_interface name="velocity">
+          <param name="min">-${velocityMax}</param>
+          <param name="max">${velocityMax}</param>
+        </command_interface>
+        <command_interface name="effort">
+          <param name="min">-${torqueMax}</param>
+          <param name="max">${torqueMax}</param>
+        </command_interface>
+        <command_interface name="kp"/>
+        <command_interface name="kd"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+        <state_interface name="effort"/>
+      </joint>
+      <joint name="joint3">
+        <command_interface name="position">
+          <param name="min">${joint3_PositionMin}</param>
+          <param name="max">${joint3_PositionMax}</param>
+        </command_interface>
+        <command_interface name="velocity">
+          <param name="min">-${velocityMax}</param>
+          <param name="max">${velocityMax}</param>
+        </command_interface>
+        <command_interface name="effort">
+          <param name="min">-${torqueMax}</param>
+          <param name="max">${torqueMax}</param>
+        </command_interface>
+        <command_interface name="kp"/>
+        <command_interface name="kd"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+        <state_interface name="effort"/>
+      </joint>
+      <joint name="joint4">
+        <command_interface name="position">
+          <param name="min">${joint4_PositionMin}</param>
+          <param name="max">${joint4_PositionMax}</param>
+        </command_interface>
+        <command_interface name="velocity">
+          <param name="min">-${velocityMax}</param>
+          <param name="max">${velocityMax}</param>
+        </command_interface>
+        <command_interface name="effort">
+          <param name="min">-${torqueMax}</param>
+          <param name="max">${torqueMax}</param>
+        </command_interface>
+        <command_interface name="kp"/>
+        <command_interface name="kd"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+        <state_interface name="effort"/>
+      </joint>
+      <joint name="joint5">
+        <command_interface name="position">
+          <param name="min">${joint5_PositionMin}</param>
+          <param name="max">${joint5_PositionMax}</param>
+        </command_interface>
+        <command_interface name="velocity">
+          <param name="min">-${velocityMax}</param>
+          <param name="max">${velocityMax}</param>
+        </command_interface>
+        <command_interface name="effort">
+          <param name="min">-${torqueMax}</param>
+          <param name="max">${torqueMax}</param>
+        </command_interface>
+        <command_interface name="kp"/>
+        <command_interface name="kd"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+        <state_interface name="effort"/>
+      </joint>
+      <joint name="joint6">
+        <command_interface name="position">
+          <param name="min">${joint6_PositionMin}</param>
+          <param name="max">${joint6_PositionMax}</param>
+        </command_interface>
+        <command_interface name="velocity">
+          <param name="min">-${velocityMax}</param>
+          <param name="max">${velocityMax}</param>
+        </command_interface>
+        <command_interface name="effort">
+          <param name="min">-${torqueMax}</param>
+          <param name="max">${torqueMax}</param>
+        </command_interface>
+        <command_interface name="kp"/>
+        <command_interface name="kd"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+        <state_interface name="effort"/>
+      </joint>
+      <xacro:if value="${with_gripper}">
+        <joint name="jointGripper">
+          <command_interface name="position">
+            <param name="min">${Gripper_PositionMin}</param>
+            <param name="max">${Gripper_PositionMax}</param>
+          </command_interface>
+          <command_interface name="velocity">
+            <param name="min">-${velocityMax}</param>
+            <param name="max">${velocityMax}</param>
+          </command_interface>
+          <command_interface name="effort">
+            <param name="min">-${torqueMax}</param>
+            <param name="max">${torqueMax}</param>
+          </command_interface>
+          <command_interface name="kp"/>
+          <command_interface name="kd"/>
+          <state_interface name="position"/>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
+        </joint>
+      </xacro:if>
+    </ros2_control>
+  </xacro:macro>
+</robot>

@@ -1,0 +1,245 @@
+<?xml version="1.0" ?>
+<robot name="lightarm" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+<xacro:arg name="sim_mujoco" default="true" />
+<xacro:arg name="ros2_control_hardware_type" default="mock_components" />
+
+<xacro:include filename="$(find lightarm_description)/urdf/materials.xacro" />
+<xacro:include filename="$(find lightarm_description)/urdf/lightarm.ros2control" />
+<xacro:include filename="$(find lightarm_description)/urdf/lightarm.gazebo" />
+
+<link name="world" />
+
+<joint name="base_static_joint" type="fixed">
+  <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
+  <parent link="world"/>
+  <child link="link00_1"/>
+</joint>
+
+<link name="link00_1">
+  <inertial>
+    <origin xyz="6.360792758749302e-15 2.8965545519680955e-14 0.027342821523077526" rpy="0 0 0"/>
+    <mass value="0.6539073885923034"/>
+    <inertia ixx="0.000459" iyy="0.000942" izz="0.000776" ixy="0.0" iyz="0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.0 -0.0 -0.0" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find lightarm_description)/meshes/link00_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.0 -0.0 -0.0" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find lightarm_description)/meshes/link00_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="link01_1">
+  <inertial>
+    <origin xyz="0.00603924110921254 5.2572412192232316e-05 0.09939916336769487" rpy="0 0 0"/>
+    <mass value="1.1409690572614508"/>
+    <inertia ixx="0.002116" iyy="0.002186" izz="0.000913" ixy="2e-06" iyz="3e-06" ixz="-0.000155"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.0 0.0 -0.01" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find lightarm_description)/meshes/link01_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.0 0.0 -0.01" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find lightarm_description)/meshes/link01_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="link02_1">
+  <inertial>
+    <origin xyz="-0.0403060813548325 -0.24241935041137613 -2.04777001466816e-08" rpy="0 0 0"/>
+    <mass value="3.0104147706503843"/>
+    <inertia ixx="0.050511" iyy="0.003081" izz="0.052123" ixy="-3.4e-05" iyz="0.0" ixz="-0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.04641 -0.0 -0.129683" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find lightarm_description)/meshes/link02_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.04641 -0.0 -0.129683" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find lightarm_description)/meshes/link02_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="link03_1">
+  <inertial>
+    <origin xyz="0.04014733817936776 0.17816663038271524 0.05637251693049006" rpy="0 0 0"/>
+    <mass value="0.7087705522435771"/>
+    <inertia ixx="0.005722" iyy="0.00075" izz="0.005753" ixy="-0.000126" iyz="-0.000902" ixz="-1.9e-05"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.032889 0.348385 -0.129683" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find lightarm_description)/meshes/link03_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.032889 0.348385 -0.129683" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find lightarm_description)/meshes/link03_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="link04_1">
+  <inertial>
+    <origin xyz="0.011074215272245258 0.04121062952433319 -0.005895554375353024" rpy="0 0 0"/>
+    <mass value="0.5793551220442692"/>
+    <inertia ixx="0.001001" iyy="0.000272" izz="0.001031" ixy="-0.000206" iyz="5.8e-05" ixz="1.4e-05"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.020581 0.110526 -0.194138" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find lightarm_description)/meshes/link04_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.020581 0.110526 -0.194138" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find lightarm_description)/meshes/link04_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="link05_1">
+  <inertial>
+    <origin xyz="1.851340552970135e-07 0.002821910556551937 0.03418427720343922" rpy="0 0 0"/>
+    <mass value="0.5883332672940143"/>
+    <inertia ixx="0.00047" iyy="0.000351" izz="0.000422" ixy="0.0" iyz="-4.6e-05" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.005919 0.026749 -0.182408" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find lightarm_description)/meshes/link05_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.005919 0.026749 -0.182408" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find lightarm_description)/meshes/link05_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="link06_1">
+  <inertial>
+    <origin xyz="1.8923854461228018e-07 0.027031267835954595 0.005254622471569936" rpy="0 0 0"/>
+    <mass value="0.39121036852779095"/>
+    <inertia ixx="0.000179" iyy="0.000157" izz="0.000178" ixy="-0.0" iyz="-4e-06" ixz="-0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.005919 -0.012072 -0.218529" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find lightarm_description)/meshes/link06_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.005919 -0.012072 -0.218529" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find lightarm_description)/meshes/link06_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="ee_1">
+  <inertial>
+    <origin xyz="1.8923854460881073e-07 0.0024544130388052393 0.0004773854704728797" rpy="0 0 0"/>
+    <mass value="0.0015890175641857173"/>
+    <inertia ixx="0.0" iyy="0.0" izz="0.0" ixy="0.0" iyz="0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.005919 -0.104885 -0.23657" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find lightarm_description)/meshes/ee_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.005919 -0.104885 -0.23657" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find lightarm_description)/meshes/ee_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<joint name="joint1" type="revolute">
+  <origin xyz="0.0 -0.0 0.01" rpy="0 0 0"/>
+  <parent link="link00_1"/>
+  <child link="link01_1"/>
+  <axis xyz="0.0 0.0 1.0"/>
+  <limit upper="2.617994" lower="-2.617994" effort="100" velocity="100"/>
+</joint>
+
+<joint name="joint2" type="revolute">
+  <origin xyz="0.04641 0.0 0.119683" rpy="0 0 0"/>
+  <parent link="link01_1"/>
+  <child link="link02_1"/>
+  <axis xyz="-1.0 0.0 0.0"/>
+  <limit upper="3.141593" lower="0.0" effort="100" velocity="100"/>
+</joint>
+
+<joint name="joint3" type="revolute">
+  <origin xyz="-0.079299 -0.348385 0.0" rpy="0 0 0"/>
+  <parent link="link02_1"/>
+  <child link="link03_1"/>
+  <axis xyz="1.0 0.0 0.0"/>
+  <limit upper="2.879793" lower="0.0" effort="100" velocity="100"/>
+</joint>
+
+<joint name="joint4" type="revolute">
+  <origin xyz="0.012308 0.237859 0.064455" rpy="0 0 0"/>
+  <parent link="link03_1"/>
+  <child link="link04_1"/>
+  <axis xyz="-1.0 -0.0 -0.0"/>
+  <limit upper="1.396263" lower="-1.396263" effort="100" velocity="100"/>
+</joint>
+
+<joint name="joint5" type="revolute">
+  <origin xyz="0.0265 0.083777 -0.01173" rpy="0 0 0"/>
+  <parent link="link04_1"/>
+  <child link="link05_1"/>
+  <axis xyz="-0.0 -0.190809 0.981627"/>
+  <limit upper="1.48353" lower="-1.48353" effort="100" velocity="100"/>
+</joint>
+
+<joint name="joint6" type="revolute">
+  <origin xyz="0.0 0.038821 0.036121" rpy="0 0 0"/>
+  <parent link="link05_1"/>
+  <child link="link06_1"/>
+  <axis xyz="0.0 0.981627 0.190809"/>
+  <limit upper="2.792527" lower="-2.792527" effort="100" velocity="100"/>
+</joint>
+
+<joint name="ee_joint" type="fixed">
+  <origin xyz="0.0 0.092813 0.018041" rpy="0 0 0"/>
+  <parent link="link06_1"/>
+  <child link="ee_1"/>
+</joint>
+
+<xacro:lightarm_ros2_control
+  sim_mujoco="$(arg sim_mujoco)"
+  ros2_control_hardware_type="$(arg ros2_control_hardware_type)" />
+
+</robot>
